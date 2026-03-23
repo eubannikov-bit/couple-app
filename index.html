@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Евгений и Аннушка">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Евгений и Аннушка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--bg2:#f9f9f8;--bg3:#f4f3f0;
+  --text:#111110;--text2:#6b6a66;--text3:#a8a7a3;
+  --line:#e8e7e3;--line2:#d0ceca;
+  --accent:#111110;--green:#1a7a59;--red:#c0392b;--amber:#854F0B;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --safe-top:env(safe-area-inset-top);
+  --safe-bottom:env(safe-area-inset-bottom);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg2)}
+body{font-family:var(--font);display:flex;justify-content:center;align-items:stretch}
+.wrap{width:100%;max-width:430px;background:var(--bg2);display:flex;flex-direction:column;height:100%;position:relative;overflow:hidden}
+.sbar{display:flex;justify-content:space-between;padding:calc(var(--safe-top) + 10px) 22px 0;font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.02em;flex-shrink:0;background:var(--bg2)}
+.nav{display:flex;padding:10px 8px calc(var(--safe-bottom) + 10px);gap:2px;background:var(--bg);border-top:1px solid var(--line);flex-shrink:0}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:6px;cursor:pointer;transition:background .12s}
+.ni.on .nic,.ni.on .nil{color:var(--accent)}
+.nic{color:var(--text3);display:flex;align-items:center;justify-content:center;width:20px;height:20px}
+.nil{font-size:9px;color:var(--text3);letter-spacing:.03em}
+.scr{display:none;flex-direction:column;flex:1;overflow:hidden}
+.scr.on{display:flex}
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}
+.hdr{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:flex-end;flex-shrink:0}
+.htitle{font-size:24px;font-weight:500;color:var(--text);letter-spacing:-.02em;line-height:1}
+.hsub{font-size:12px;color:var(--text3);margin-top:3px;font-family:var(--mono)}
+.btn-plus{width:32px;height:32px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;line-height:1;font-family:var(--font)}
+.btn-text{background:none;border:1px solid var(--line2);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text2);font-family:var(--font)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px}
+.card-flush{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;font-family:var(--mono)}
+.stat-val{font-size:20px;font-weight:500;color:var(--text);letter-spacing:-.02em}
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px;gap:8px;flex-shrink:0}
+.tabs-row{display:flex;gap:4px;flex:1}
+.tab{padding:5px 13px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--line2);background:none;color:var(--text3);font-family:var(--font);transition:all .12s}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sort-btn{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--line2);background:none;color:var(--text3);font-family:var(--font);white-space:nowrap;flex-shrink:0}
+.row-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.row-item:last-child{border-bottom:none}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;border:1px solid var(--line2);color:var(--text3);font-family:var(--mono)}
+.chip-dark{background:var(--bg3);border-color:var(--line2);color:var(--text2)}
+.av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.av-e{background:#EEEDFE;color:#534AB7}
+.av-a{background:#E1F5EE;color:#0F6E56}
+.progress{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;border-radius:2px;transition:width .3s}
+.mbg{display:none;position:absolute;inset:0;background:rgba(17,17,16,.32);align-items:flex-end;z-index:20}
+.mbg.on{display:flex}
+.modal{background:var(--bg);border-radius:24px 24px 0 0;padding:20px 20px calc(var(--safe-bottom) + 20px);width:100%;max-height:90%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line)}
+.modal-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:16px;letter-spacing:-.01em}
+.flabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px;font-family:var(--mono)}
+.frow{margin-bottom:10px}
+input[type=text],input[type=number],input[type=date],input[type=url],select,textarea{width:100%;font-family:var(--font);font-size:16px;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:9px 12px;outline:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--line2)}
+textarea{resize:vertical;min-height:56px}
+.brow{display:flex;gap:8px;margin-top:14px}
+.btn-cancel{flex:1;background:none;border:1px solid var(--line2);border-radius:6px;padding:11px;cursor:pointer;font-family:var(--font);font-size:14px;color:var(--text2)}
+.btn-save{flex:2;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:11px;cursor:pointer;font-family:var(--font);font-size:14px}
+.btn-save-g{flex:2;background:var(--green);color:#fff;border:none;border-radius:6px;padding:11px;cursor:pointer;font-family:var(--font);font-size:14px}
+.ttype{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.ttype-btn{padding:10px;font-size:13px;border:none;cursor:pointer;font-family:var(--font);background:var(--bg2);color:var(--text3);transition:all .12s}
+.ttype-btn.on-exp{background:var(--accent);color:#fff}
+.ttype-btn.on-inc{background:var(--green);color:#fff}
+.cb{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bg)}
+.cb.done{background:var(--green);border-color:var(--green)}
+.cal-names{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:1px}
+.cdn{font-size:9px;color:var(--text3);padding:3px 0;font-family:var(--mono)}
+.cd{font-size:12px;padding:6px 2px;border-radius:5px;cursor:pointer;color:var(--text);font-family:var(--mono)}
+.cd.ev{font-weight:500;color:var(--accent);position:relative}
+.cd.ev::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--accent)}
+.cd.td{background:var(--accent);color:#fff;border-radius:6px}
+.cd.td.ev::after{background:#fff}
+.wish-img-box{width:60px;height:60px;border-radius:6px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.link-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:var(--bg3);border-radius:20px;font-size:10px;color:var(--text2);text-decoration:none;border:1px solid var(--line2);font-family:var(--mono)}
+.sync-row{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:background .3s}
+.sync-dot.ok{background:var(--green)}.sync-dot.wait{background:var(--amber)}.sync-dot.err{background:var(--red)}.sync-dot.idle{background:var(--line2)}
+.date-sep{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.04em;padding:8px 14px 4px;background:var(--bg2)}
+.empty{text-align:center;padding:28px 0;color:var(--text3);font-size:12px;font-family:var(--mono)}
+.section-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:4px 0 6px;font-family:var(--mono)}
+.bud-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bud-row:last-child{border-bottom:none}
+.pair-row{display:flex;gap:8px;margin-bottom:10px}
+.pair-card{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sbar"><span id="clock">9:41</span><span style="letter-spacing:.1em">· · ·</span></div>
+
+  <div class="scr on" id="s-money">
+    <div class="hdr">
+      <div><div class="htitle">Расходы</div><div class="hsub" id="month-sub"></div></div>
+      <button class="btn-plus" onclick="openM('add-entry')">+</button>
+    </div>
+    <div class="toolbar">
+      <div class="tabs-row">
+        <button class="tab on" id="tt-all" onclick="switchET('all')">все</button>
+        <button class="tab" id="tt-expense" onclick="switchET('expense')">расходы</button>
+        <button class="tab" id="tt-income" onclick="switchET('income')">доходы</button>
+      </div>
+      <button class="sort-btn" id="sort-btn" onclick="toggleSort()">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" id="sort-icon" style="transition:transform .15s"><path d="M1 3l4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="sort-lbl">новые</span>
+      </button>
+    </div>
+    <div class="body">
+      <div class="pair-row">
+        <div class="pair-card"><div class="av av-e">Е</div><div><div style="font-size:12px;font-weight:500;color:var(--text)">Евгений</div><div class="stat-lbl" style="padding:0;margin:0" id="e-spent">0 ₽</div></div></div>
+        <div class="pair-card"><div class="av av-a">А</div><div><div style="font-size:12px;font-weight:500;color:var(--text)">Аннушка</div><div class="stat-lbl" style="padding:0;margin:0" id="a-spent">0 ₽</div></div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-lbl">доходы</div><div class="stat-val" id="s-inc" style="color:var(--green)">0 ₽</div></div>
+        <div class="stat"><div class="stat-lbl">расходы</div><div class="stat-val" id="s-exp" style="color:var(--red)">0 ₽</div></div>
+        <div class="stat"><div class="stat-lbl">баланс</div><div class="stat-val" id="s-bal">0 ₽</div></div>
+        <div class="stat"><div class="stat-lbl">записей</div><div class="stat-val" id="s-cnt">0</div></div>
+      </div>
+      <div class="sync-row">
+        <div class="sync-dot ok" id="sync-dot"></div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)" id="sync-title">подключено к Google Sheets</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px" id="sync-sub">записи отправляются автоматически</div></div>
+      </div>
+      <div class="card-flush"><div id="entries-list"><div class="empty">нет записей</div></div></div>
+    </div>
+  </div>
+
+  <div class="scr" id="s-budget">
+    <div class="hdr"><div><div class="htitle">Бюджет</div><div class="hsub">план / факт</div></div><button class="btn-text" onclick="openBudgetModal()">изменить</button></div>
+    <div class="body">
+      <div class="card">
+        <div class="section-lbl">доходы</div>
+        <div class="bud-row"><div style="display:flex;align-items:center;gap:8px"><div class="av av-e">Е</div><span style="font-size:13px;color:var(--text)">Евгений</span></div><span style="font-size:13px;font-weight:500;font-family:var(--mono)" id="b-sal1">280 000 ₽</span></div>
+        <div class="bud-row"><div style="display:flex;align-items:center;gap:8px"><div class="av av-a">А</div><span style="font-size:13px;color:var(--text)">Аннушка</span></div><span style="font-size:13px;font-weight:500;font-family:var(--mono)" id="b-sal2">0 ₽</span></div>
+      </div>
+      <div class="card"><div class="section-lbl">расходы по категориям</div><div id="budget-cats"></div></div>
+    </div>
+  </div>
+
+  <div class="scr" id="s-tasks">
+    <div class="hdr"><div><div class="htitle">Задачи</div></div><button class="btn-plus" onclick="openM('add-task')">+</button></div>
+    <div class="body">
+      <div class="stats">
+        <div class="stat"><div class="stat-lbl">открытых</div><div class="stat-val" id="t-open">0</div></div>
+        <div class="stat"><div class="stat-lbl">готово</div><div class="stat-val" id="t-done">0</div></div>
+      </div>
+      <div class="card-flush"><div id="tasks-list"><div class="empty">нет задач</div></div></div>
+    </div>
+  </div>
+
+  <div class="scr" id="s-cal">
+    <div class="hdr"><div><div class="htitle">Календарь</div></div><button class="btn-plus" onclick="openM('add-event')">+</button></div>
+    <div class="body">
+      <div class="card" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <button class="btn-text" style="padding:4px 10px" onclick="cm(-1)">←</button>
+          <span style="font-size:13px;font-weight:500;font-family:var(--mono)" id="cal-title"></span>
+          <button class="btn-text" style="padding:4px 10px" onclick="cm(1)">→</button>
+        </div>
+        <div class="cal-names" id="cal-names"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="card-flush"><div id="events-list"><div class="empty">нет событий</div></div></div>
+    </div>
+  </div>
+
+  <div class="scr" id="s-travel">
+    <div class="hdr"><div><div class="htitle">Путешествия</div></div><button class="btn-plus" onclick="openM('add-trip')">+</button></div>
+    <div class="toolbar"><div class="tabs-row"><button class="tab on" id="trt-all" onclick="switchTT('all')">все</button><button class="tab" id="trt-planned" onclick="switchTT('planned')">планируем</button><button class="tab" id="trt-done" onclick="switchTT('done')">были</button></div></div>
+    <div class="body"><div id="trips-list"></div></div>
+  </div>
+
+  <div class="scr" id="s-wish">
+    <div class="hdr"><div><div class="htitle">Хочу</div></div><button class="btn-plus" onclick="openM('add-wish')">+</button></div>
+    <div class="toolbar"><div class="tabs-row"><button class="tab on" id="wt-all" onclick="switchWT('all')">все</button><button class="tab" id="wt-me" onclick="switchWT('me')">Евгений</button><button class="tab" id="wt-them" onclick="switchWT('them')">Аннушка</button></div></div>
+    <div class="body"><div id="wishes-list"></div></div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="mbg" id="m-add-entry">
+    <div class="modal">
+      <div class="modal-title">новая запись</div>
+      <div class="ttype"><button class="ttype-btn on-exp" id="te-exp" onclick="setET('expense')">− расход</button><button class="ttype-btn" id="te-inc" onclick="setET('income')">+ доход</button></div>
+      <div class="frow"><label class="flabel">дата</label><input type="date" id="e-date"></div>
+      <div class="frow"><label class="flabel" id="e-cat-lbl">категория</label><select id="e-cat"></select></div>
+      <div class="frow"><label class="flabel">сумма, ₽</label><input type="number" id="e-amt" placeholder="0" inputmode="decimal"></div>
+      <div class="frow"><label class="flabel">комментарий</label><input type="text" id="e-cmt" placeholder="необязательно"></div>
+      <div class="frow"><label class="flabel">кто</label><select id="e-who"><option value="Евгений">Евгений</option><option value="Аннушка">Аннушка</option></select></div>
+      <div class="brow"><button class="btn-cancel" onclick="closeM('add-entry')">отмена</button><button id="btn-sv-e" class="btn-save" onclick="addEntry()">сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="mbg" id="m-add-task">
+    <div class="modal">
+      <div class="modal-title">новая задача</div>
+      <div class="frow"><label class="flabel">задача</label><input type="text" id="tk-name" placeholder="что нужно сделать?"></div>
+      <div class="frow"><label class="flabel">кому</label><select id="tk-who"><option value="Евгений">Евгению</option><option value="Аннушка">Аннушке</option><option value="both">обоим</option></select></div>
+      <div class="frow"><label class="flabel">приоритет</label><select id="tk-prio"><option value="low">низкий</option><option value="mid">средний</option><option value="high">высокий</option></select></div>
+      <div class="brow"><button class="btn-cancel" onclick="closeM('add-task')">отмена</button><button class="btn-save" onclick="addTask()">сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="mbg" id="m-add-event">
+    <div class="modal">
+      <div class="modal-title">новое событие</div>
+      <div class="frow"><label class="flabel">название</label><input type="text" id="ev-name" placeholder="ужин, поездка..."></div>
+      <div class="frow"><label class="flabel">дата (дд.мм.гггг)</label><input type="text" id="ev-date" placeholder="23.03.2026"></div>
+      <div class="brow"><button class="btn-cancel" onclick="closeM('add-event')">отмена</button><button class="btn-save" onclick="addEvent()">сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="mbg" id="m-add-trip">
+    <div class="modal">
+      <div class="modal-title">новое путешествие</div>
+      <div class="frow"><label class="flabel">направление</label><input type="text" id="tr-name" placeholder="Стамбул, Грузия..."></div>
+      <div class="frow"><label class="flabel">статус</label><select id="tr-status"><option value="planned">планируем</option><option value="done">уже были</option></select></div>
+      <div class="frow"><label class="flabel">даты</label><input type="text" id="tr-dates" placeholder="май 2026"></div>
+      <div class="frow"><label class="flabel">ссылка</label><input type="url" id="tr-link" placeholder="https://..."></div>
+      <div class="frow"><label class="flabel">заметка</label><textarea id="tr-note" placeholder="идеи, отели, контакты..."></textarea></div>
+      <div class="brow"><button class="btn-cancel" onclick="closeM('add-trip')">отмена</button><button class="btn-save" onclick="addTrip()">сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="mbg" id="m-add-wish">
+    <div class="modal">
+      <div class="modal-title">новое желание</div>
+      <div class="frow"><label class="flabel">название</label><input type="text" id="ws-name" placeholder="что хочется?"></div>
+      <div class="frow"><label class="flabel">чьё</label><select id="ws-who"><option value="me">Евгения</option><option value="them">Аннушки</option></select></div>
+      <div class="frow"><label class="flabel">ссылка</label><input type="url" id="ws-link" placeholder="https://..."></div>
+      <div class="frow"><label class="flabel">заметка</label><textarea id="ws-note" placeholder="размер, цвет, детали..."></textarea></div>
+      <div class="frow"><label class="flabel">цена, ₽</label><input type="number" id="ws-price" placeholder="0" inputmode="decimal"></div>
+      <div class="brow"><button class="btn-cancel" onclick="closeM('add-wish')">отмена</button><button class="btn-save" onclick="addWish()">сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="mbg" id="m-edit-budget">
+    <div class="modal">
+      <div class="modal-title">план на месяц</div>
+      <div class="frow"><label class="flabel">зарплата — Евгений, ₽</label><input type="number" id="p-sal1" inputmode="decimal"></div>
+      <div class="frow"><label class="flabel">зарплата — Аннушка, ₽</label><input type="number" id="p-sal2" inputmode="decimal"></div>
+      <div id="p-cats-form"></div>
+      <div class="brow"><button class="btn-cancel" onclick="closeM('edit-budget')">отмена</button><button class="btn-save" onclick="saveBudget()">сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="mbg" id="m-trip-detail"><div class="modal" id="trip-detail-body"></div></div>
+
+  <div class="nav">
+    <div class="ni on" id="n-money" onclick="switchS('money')"><div class="nic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v6M6 7h3.5a1.5 1.5 0 010 3H6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="nil">деньги</div></div>
+    <div class="ni" id="n-budget" onclick="switchS('budget')"><div class="nic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="nil">бюджет</div></div>
+    <div class="ni" id="n-tasks" onclick="switchS('tasks')"><div class="nic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M3 4h10M3 12h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="nil">задачи</div></div>
+    <div class="ni" id="n-cal" onclick="switchS('cal')"><div class="nic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 2v2M11 2v2M2 7h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="nil">дела</div></div>
+    <div class="ni" id="n-travel" onclick="switchS('travel')"><div class="nic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 11l4-4 3 2 3-5 2 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="4" r="1.5" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="nil">поездки</div></div>
+    <div class="ni" id="n-wish" onclick="switchS('wish')"><div class="nic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13s-5-3.5-5-7a3 3 0 016 0 3 3 0 016 0c0 3.5-5 7-5 7z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div class="nil">хочу</div></div>
+  </div>
+</div>
+
+<script>
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbzhp8mCIvc2eKXiXNlQIpYBFhLQxt1c-6VxZh_dG6-6qSVgkS5TuCffJYYF7o2bXJgDHA/exec';
+const EXP_CATS=['Аренда / ипотека','Коммунальные услуги','Интернет и мобильная связь','Кредиты и займы','Страховки','Продукты питания','Рестораны, кафе, доставка','Бытовая химия и хозтовары','Бензин / проездной / такси','Обслуживание и ремонт авто','Парковка / штрафы','Одежда и обувь','Косметика, салоны, уход','Аксессуары / прочее','Кино, театр, концерты','Подписки (стриминг, сервисы)','Спорт и хобби','Путешествия / отпуск','Подарки и праздники','Аптека / лекарства','Врачи и анализы','Ветеринар / питомцы','Спортзал / фитнес'];
+const INC_CATS=['Зарплата — Евгений','Зарплата — Аннушка','Доп. доход / фриланс','Подарок / перевод','Прочий доход'];
+const PRIO_LBL={low:'низкий',mid:'средний',high:'высокий'};
+const STORAGE_KEY='couple_app_data';
+
+function loadData(){
+  try{const d=localStorage.getItem(STORAGE_KEY);return d?JSON.parse(d):null;}catch(e){return null;}
+}
+function saveData(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({entries,tasks,calEvs,trips,wishes,budget}));}catch(e){}
+}
+
+const saved=loadData();
+let entries=saved?.entries||[];
+let tasks=saved?.tasks||[];
+let calEvs=saved?.calEvs||[{name:'Годовщина',date:'2026-03-28'},{name:'Кино',date:'2026-03-23'}];
+let trips=saved?.trips||[{name:'Тбилиси',status:'planned',dates:'Май 2026',link:'https://aviasales.ru',note:'Нарикала, хинкали'},{name:'Стамбул',status:'done',dates:'Октябрь 2025',link:'',note:'Гранд Базар, Босфор'}];
+let wishes=saved?.wishes||[{name:'AirPods Pro',who:'me',link:'https://apple.com',note:'Белые, 2-е поколение',price:19990,reserved:false},{name:'Книга «Мастер и Маргарита»',who:'them',link:'',note:'Подарочное издание',price:2500,reserved:false}];
+let budget=saved?.budget||{sal1:280000,sal2:0,cats:{}};
+EXP_CATS.forEach(c=>{if(!budget.cats[c])budget.cats[c]=0;});
+
+let eType='expense',eTab='all',sortDesc=true,tripTab='all',wishTab='all',calY=2026,calM=2;
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+}
+setInterval(updateClock,1000);updateClock();
+
+const months=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const now=new Date();
+document.getElementById('month-sub').textContent=months[now.getMonth()]+' '+now.getFullYear();
+
+async function sendToSheets(entry){
+  setSyncState('wait','отправка...','');
+  try{
+    await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
+    entry.synced=true;
+    setSyncState('ok','подключено к Google Sheets','запись добавлена в таблицу');
+  }catch(e){
+    entry.synced=false;
+    setSyncState('err','ошибка отправки','проверьте подключение');
+  }
+  saveData();renderEntries();
+}
+function setSyncState(s,t,sub){
+  document.getElementById('sync-dot').className='sync-dot '+(s||'idle');
+  document.getElementById('sync-title').textContent=t;
+  document.getElementById('sync-sub').textContent=sub;
+}
+
+function switchS(n){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  document.getElementById('s-'+n).classList.add('on');
+  document.getElementById('n-'+n).classList.add('on');
+  if(n==='cal')renderCal();
+  if(n==='budget')renderBudget();
+  if(n==='travel')renderTrips();
+  if(n==='wish')renderWishes();
+}
+function openM(n){document.getElementById('m-'+n).classList.add('on');}
+function closeM(n){document.getElementById('m-'+n).classList.remove('on');}
+
+function toggleSort(){
+  sortDesc=!sortDesc;
+  document.getElementById('sort-icon').style.transform=sortDesc?'':'rotate(180deg)';
+  document.getElementById('sort-lbl').textContent=sortDesc?'новые':'старые';
+  renderEntries();
+}
+function setET(t){
+  eType=t;
+  document.getElementById('te-exp').className='ttype-btn'+(t==='expense'?' on-exp':'');
+  document.getElementById('te-inc').className='ttype-btn'+(t==='income'?' on-inc':'');
+  document.getElementById('e-cat-lbl').textContent=t==='expense'?'категория':'источник';
+  document.getElementById('btn-sv-e').className=t==='expense'?'btn-save':'btn-save-g';
+  document.getElementById('e-cat').innerHTML=(t==='expense'?EXP_CATS:INC_CATS).map(c=>`<option>${c}</option>`).join('');
+}
+function switchET(tab){
+  eTab=tab;
+  document.querySelectorAll('[id^=tt-]').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tt-'+tab).classList.add('on');
+  renderEntries();
+}
+function addEntry(){
+  const date=document.getElementById('e-date').value;
+  const cat=document.getElementById('e-cat').value;
+  const amount=parseFloat(document.getElementById('e-amt').value);
+  const comment=document.getElementById('e-cmt').value.trim();
+  const who=document.getElementById('e-who').value;
+  if(!date||!amount||!cat)return;
+  const entry={type:eType,date,cat,amount,comment,who,synced:false};
+  entries.unshift(entry);
+  document.getElementById('e-amt').value='';
+  document.getElementById('e-cmt').value='';
+  closeM('add-entry');
+  renderEntries();
+  sendToSheets(entry);
+}
+function renderEntries(){
+  let tI=0,tE=0,eS=0,aS=0;
+  entries.forEach(e=>{
+    if(e.type==='income')tI+=e.amount;else tE+=e.amount;
+    if(e.type==='expense'){if(e.who==='Евгений')eS+=e.amount;else aS+=e.amount;}
+  });
+  document.getElementById('s-inc').textContent=tI.toLocaleString('ru')+' ₽';
+  document.getElementById('s-exp').textContent=tE.toLocaleString('ru')+' ₽';
+  document.getElementById('e-spent').textContent=eS.toLocaleString('ru')+' ₽';
+  document.getElementById('a-spent').textContent=aS.toLocaleString('ru')+' ₽';
+  const bal=tI-tE;
+  const bel=document.getElementById('s-bal');
+  bel.textContent=(bal>=0?'+':'')+bal.toLocaleString('ru')+' ₽';
+  bel.style.color=bal>=0?'var(--green)':'var(--red)';
+  document.getElementById('s-cnt').textContent=entries.length;
+  let filtered=[...entries].filter(e=>eTab==='all'||e.type===eTab);
+  filtered.sort((a,b)=>{const c=a.date.localeCompare(b.date);return sortDesc?-c:c;});
+  const el=document.getElementById('entries-list');
+  if(!filtered.length){el.innerHTML='<div class="empty">нет записей</div>';return;}
+  let html='',lastDate='';
+  filtered.forEach(e=>{
+    if(e.date!==lastDate){
+      const d=new Date(e.date);
+      html+=`<div class="date-sep">${d.getDate()} ${d.toLocaleDateString('ru',{month:'long'})}</div>`;
+      lastDate=e.date;
+    }
+    const isI=e.type==='income';
+    const isEv=e.who==='Евгений';
+    const syncIcon=e.synced
+      ?'<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><polyline points="1,4.5 3.5,7 8,1.5" stroke="#1a7a59" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      :'<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><circle cx="4.5" cy="4.5" r="3.5" stroke="#854F0B" stroke-width="1.2"/></svg>';
+    html+=`<div class="row-item">
+      <div class="av ${isEv?'av-e':'av-a'}" style="width:20px;height:20px;font-size:9px">${isEv?'Е':'А'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.cat}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:1px;font-family:var(--mono)">${e.who}${e.comment?' · '+e.comment:''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+        ${syncIcon}
+        <div style="font-size:13px;font-weight:500;color:${isI?'var(--green)':'var(--red)'};font-family:var(--mono)">${isI?'+':'−'}${e.amount.toLocaleString('ru')} ₽</div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function addTask(){
+  const name=document.getElementById('tk-name').value.trim();
+  const who=document.getElementById('tk-who').value;
+  const prio=document.getElementById('tk-prio').value;
+  if(!name)return;
+  tasks.unshift({name,who,prio,done:false});
+  document.getElementById('tk-name').value='';
+  closeM('add-task');saveData();renderTasks();
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;saveData();renderTasks();}
+function renderTasks(){
+  document.getElementById('t-open').textContent=tasks.filter(t=>!t.done).length;
+  document.getElementById('t-done').textContent=tasks.filter(t=>t.done).length;
+  const el=document.getElementById('tasks-list');
+  if(!tasks.length){el.innerHTML='<div class="empty">нет задач</div>';return;}
+  const sorted=[...tasks].map((t,i)=>({...t,i})).sort((a,b)=>a.done-b.done);
+  el.innerHTML=sorted.map(t=>`<div class="row-item"><div class="cb ${t.done?'done':''}" onclick="toggleTask(${t.i})">${t.done?'<svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1.5,4.5 3.5,6.5 7.5,2" fill="none" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</div><div style="flex:1;min-width:0"><div style="font-size:13px;color:var(--text);${t.done?'text-decoration:line-through;color:var(--text3)':''}">${t.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">${t.who==='both'?'Евгений + Аннушка':t.who}</div></div><span class="chip">${PRIO_LBL[t.prio]}</span></div>`).join('');
+}
+
+function addEvent(){
+  const name=document.getElementById('ev-name').value.trim();
+  const ds=document.getElementById('ev-date').value.trim();
+  if(!name||!ds)return;
+  const p=ds.split('.');if(p.length!==3)return;
+  calEvs.push({name,date:`${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`});
+  document.getElementById('ev-name').value='';document.getElementById('ev-date').value='';
+  closeM('add-event');saveData();renderCal();
+}
+function cm(d){calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderCal();}
+function renderCal(){
+  document.getElementById('cal-title').textContent=months[calM]+' '+calY;
+  document.getElementById('cal-names').innerHTML=['пн','вт','ср','чт','пт','сб','вс'].map(d=>`<div class="cdn">${d}</div>`).join('');
+  const first=new Date(calY,calM,1).getDay();const off=(first+6)%7;
+  const days=new Date(calY,calM+1,0).getDate();const today=new Date();
+  const evDays=new Set(calEvs.filter(e=>{const d=new Date(e.date);return d.getFullYear()===calY&&d.getMonth()===calM;}).map(e=>new Date(e.date).getDate()));
+  let cells='';for(let i=0;i<off;i++)cells+='<div></div>';
+  for(let d=1;d<=days;d++){const isTd=today.getFullYear()===calY&&today.getMonth()===calM&&today.getDate()===d;cells+=`<div class="cd ${isTd?'td':''} ${evDays.has(d)?'ev':''}">${d}</div>`;}
+  document.getElementById('cal-grid').innerHTML=cells;
+  const me=calEvs.filter(e=>{const d=new Date(e.date);return d.getFullYear()===calY&&d.getMonth()===calM;}).sort((a,b)=>a.date.localeCompare(b.date));
+  const el=document.getElementById('events-list');
+  if(!me.length){el.innerHTML='<div class="empty">нет событий</div>';return;}
+  el.innerHTML=me.map(e=>{const d=new Date(e.date);return`<div class="row-item"><div class="dot" style="background:var(--accent)"></div><div style="flex:1"><div style="font-size:13px;color:var(--text)">${e.name}</div></div><span style="font-size:11px;color:var(--text3);font-family:var(--mono)">${d.getDate()} ${d.toLocaleDateString('ru',{month:'short'})}</span></div>`;}).join('');
+}
+
+function switchTT(t){tripTab=t;document.querySelectorAll('[id^=trt-]').forEach(b=>b.classList.remove('on'));document.getElementById('trt-'+t).classList.add('on');renderTrips();}
+function addTrip(){
+  const name=document.getElementById('tr-name').value.trim();const status=document.getElementById('tr-status').value;
+  const dates=document.getElementById('tr-dates').value.trim();const link=document.getElementById('tr-link').value.trim();const note=document.getElementById('tr-note').value.trim();
+  if(!name)return;trips.unshift({name,status,dates,link,note});
+  ['tr-name','tr-dates','tr-link','tr-note'].forEach(id=>document.getElementById(id).value='');
+  closeM('add-trip');saveData();renderTrips();
+}
+function openTripDetail(i){
+  const t=trips[i];
+  document.getElementById('trip-detail-body').innerHTML=`<div class="modal-title">${t.name}</div><div style="display:flex;gap:8px;margin-bottom:12px"><span class="chip-dark">${t.status==='done'?'были':'планируем'}</span>${t.dates?`<span class="chip">${t.dates}</span>`:''}</div>${t.note?`<div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px">${t.note}</div>`:''}${t.link?`<a href="${t.link}" class="link-chip" style="display:inline-flex;margin-bottom:12px">→ ссылка</a>`:''}<button class="btn-cancel" style="width:100%" onclick="closeM('trip-detail')">закрыть</button>`;
+  openM('trip-detail');
+}
+function renderTrips(){
+  const filtered=trips.filter(t=>tripTab==='all'||t.status===tripTab);
+  const el=document.getElementById('trips-list');
+  if(!filtered.length){el.innerHTML='<div class="empty">нет путешествий</div>';return;}
+  el.innerHTML=filtered.map((t)=>{const ri=trips.indexOf(t);return`<div class="card-flush" style="cursor:pointer" onclick="openTripDetail(${ri})"><div style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px"><span style="font-size:15px;font-weight:500;color:var(--text)">${t.name}</span><span class="chip-dark" style="margin-left:8px;flex-shrink:0">${t.status==='done'?'были':'планируем'}</span></div>${t.dates?`<div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:4px">${t.dates}</div>`:''}${t.note?`<div style="font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.note}</div>`:''}${t.link?`<div style="margin-top:6px"><span class="link-chip">→ ссылка</span></div>`:''}</div></div>`;}).join('');
+}
+
+function switchWT(t){wishTab=t;document.querySelectorAll('[id^=wt-]').forEach(b=>b.classList.remove('on'));document.getElementById('wt-'+t).classList.add('on');renderWishes();}
+function addWish(){
+  const name=document.getElementById('ws-name').value.trim();const who=document.getElementById('ws-who').value;
+  const link=document.getElementById('ws-link').value.trim();const note=document.getElementById('ws-note').value.trim();const price=parseFloat(document.getElementById('ws-price').value)||0;
+  if(!name)return;wishes.unshift({name,who,link,note,price,reserved:false});
+  ['ws-name','ws-link','ws-note','ws-price'].forEach(id=>document.getElementById(id).value='');
+  closeM('add-wish');saveData();renderWishes();
+}
+function toggleReserved(i){wishes[i].reserved=!wishes[i].reserved;saveData();renderWishes();}
+function renderWishes(){
+  const filtered=wishes.filter(w=>wishTab==='all'||w.who===wishTab);
+  const el=document.getElementById('wishes-list');
+  if(!filtered.length){el.innerHTML='<div class="empty">список желаний пуст</div>';return;}
+  el.innerHTML=filtered.map(w=>{const ri=wishes.indexOf(w);return`<div class="card-flush" style="${w.reserved?'opacity:.55':''}"><div style="display:flex;gap:12px;padding:12px 14px;align-items:flex-start"><div class="wish-img-box">${w.reserved?'<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="3,9 7,13 15,5" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13S3 9.5 3 6a3 3 0 016 0 3 3 0 016 0c0 3.5-5 7-5 7z" stroke="var(--text3)" stroke-width="1.2" stroke-linejoin="round"/></svg>'}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px"><span style="font-size:13px;font-weight:500;color:var(--text);${w.reserved?'text-decoration:line-through':''}">${w.name}</span><span class="chip" style="margin-left:6px;flex-shrink:0">${w.who==='me'?'Евгений':'Аннушка'}</span></div>${w.price?`<div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:4px">${w.price.toLocaleString('ru')} ₽</div>`:''}${w.note?`<div style="font-size:12px;color:var(--text2);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.note}</div>`:''}<div style="display:flex;gap:6px">${w.link?`<a href="${w.link}" class="link-chip" target="_blank">→ ссылка</a>`:''}<button onclick="toggleReserved(${ri})" class="btn-text" style="font-size:11px;padding:4px 10px">${w.reserved?'снять бронь':'забронировать'}</button></div></div></div></div>`;}).join('');
+}
+
+function renderBudget(){
+  document.getElementById('b-sal1').textContent=budget.sal1.toLocaleString('ru')+' ₽';
+  document.getElementById('b-sal2').textContent=budget.sal2.toLocaleString('ru')+' ₽';
+  const catTotals={};
+  entries.filter(e=>e.type==='expense').forEach(e=>{catTotals[e.cat]=(catTotals[e.cat]||0)+e.amount;});
+  const el=document.getElementById('budget-cats');
+  el.innerHTML=EXP_CATS.map(c=>{
+    const fact=catTotals[c]||0;const plan=budget.cats[c]||0;
+    if(!plan&&!fact)return'';
+    const pct=plan>0?Math.min(Math.round(fact/plan*100),100):0;const over=plan>0&&fact>plan;
+    return`<div class="bud-row"><div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c}</div>${plan>0?`<div class="progress"><div class="prog-fill" style="width:${pct}%;background:${over?'var(--red)':'var(--accent)'}"></div></div>`:''}</div><div style="text-align:right;flex-shrink:0;margin-left:10px"><div style="font-size:12px;font-weight:500;color:${over?'var(--red)':'var(--text)'};font-family:var(--mono)">${fact.toLocaleString('ru')} ₽</div>${plan>0?`<div style="font-size:10px;color:var(--text3);font-family:var(--mono)">/ ${plan.toLocaleString('ru')} ₽</div>`:'<div style="font-size:10px;color:var(--text3)">без плана</div>'}</div></div>`;
+  }).filter(Boolean).join('')||'<div class="empty" style="padding:12px 0">задай план по категориям</div>';
+}
+function openBudgetModal(){
+  document.getElementById('p-cats-form').innerHTML='<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);margin:10px 0 6px">лимиты по категориям, ₽</div>'+EXP_CATS.map(c=>`<div class="frow"><label class="flabel">${c}</label><input type="number" id="pc-${encodeURIComponent(c)}" value="${budget.cats[c]||0}" placeholder="0" inputmode="decimal"></div>`).join('');
+  document.getElementById('p-sal1').value=budget.sal1;
+  document.getElementById('p-sal2').value=budget.sal2;
+  openM('edit-budget');
+}
+function saveBudget(){
+  budget.sal1=parseFloat(document.getElementById('p-sal1').value)||0;
+  budget.sal2=parseFloat(document.getElementById('p-sal2').value)||0;
+  EXP_CATS.forEach(c=>{const inp=document.getElementById('pc-'+encodeURIComponent(c));if(inp)budget.cats[c]=parseFloat(inp.value)||0;});
+  closeM('edit-budget');saveData();renderBudget();
+}
+
+document.getElementById('e-date').value=new Date().toISOString().split('T')[0];
+setET('expense');renderEntries();renderTasks();renderCal();renderTrips();renderWishes();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
